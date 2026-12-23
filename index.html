@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Anywhere Door — a Doraemon-inspired futuristic campus teleportation web app built with plain HTML, CSS, and JavaScript." />
+  <title>Anywhere Door — Student Teleportation Portal</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff85c0'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230c0a24'/%3E%3Crect x='15' y='8' width='34' height='48' rx='4' fill='url(%23g)' stroke='%23ffd6eb' stroke-width='2.5'/%3E%3Crect x='20' y='13' width='24' height='38' rx='2' fill='none' stroke='%23ffe6f3' stroke-opacity='0.5' stroke-width='1.5'/%3E%3Ccircle cx='39' cy='34' r='3.5' fill='%2367e8f9'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated cosmic starfield & warp particles canvas -->
+  <canvas id="cosmos-canvas" class="cosmos-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ambient futuristic aurora layers -->
+  <div class="ambient-glow ambient-blue" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-pink" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-purple" aria-hidden="true"></div>
+  <div class="perspective-grid" aria-hidden="true"></div>
+
+  <!-- Portal arrival flash overlay -->
+  <div id="portal-flash" class="portal-flash" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Compact Glass Header -->
+    <header class="top-bar glass-panel">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="2" width="30" height="40" rx="5" fill="url(#brandDoorGrad)" stroke="#ffd6eb" stroke-width="2"/>
+            <rect x="8" y="7" width="20" height="30" rx="2.5" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+            <circle cx="24" cy="23" r="2.8" fill="#67e8f9"/>
+            <defs>
+              <linearGradient id="brandDoorGrad" x1="3" y1="2" x2="33" y2="42" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ff8ec8"/>
+                <stop offset="0.55" stop-color="#ec4899"/>
+                <stop offset="1" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Anywhere Door</h1>
+            <span class="edition-pill">22nd Century</span>
+          </div>
+          <p class="brand-subtitle">Campus Edition &bull; Zero-Traffic Teleportation</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-chip" title="Your current simulated location">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="status-chip-label">Location:</span>
+          <strong id="current-location-label">Hostel (BLR)</strong>
+        </div>
+        <button
+          type="button"
+          id="sound-toggle"
+          class="icon-button"
+          aria-pressed="true"
+          aria-label="Toggle teleport sound effects"
+          title="Toggle sound effects (M)"
+        >
+          <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+          <span class="icon-button-text" id="sound-label">SFX On</span>
+        </button>
+        <button
+          type="button"
+          id="reset-app-btn"
+          class="icon-button icon-button-reset"
+          aria-label="Reset portal demo"
+          title="Reset location, door, and travel history"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span class="icon-button-text">Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Interactive Cockpit -->
+    <main class="cockpit-grid">
+      <!-- LEFT PANEL: Destination Selector -->
+      <section class="panel glass-panel selector-panel" aria-labelledby="dest-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="dest-heading" class="panel-title">Choose Destination</h2>
+            <p class="panel-subtitle">Pick a portal stop &bull; shortcuts <kbd>1</kbd>–<kbd>5</kbd></p>
+          </div>
+          <span class="step-badge">01</span>
+        </div>
+
+        <!-- Optional Origin Switcher for Testing Any Route -->
+        <div class="origin-bar">
+          <label for="origin-select" class="origin-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+            </svg>
+            Departing From
+          </label>
+          <select id="origin-select" class="origin-select" aria-label="Select departure location"></select>
+        </div>
+
+        <!-- Destination Cards rendered dynamically by script.js -->
+        <div id="destination-list" class="destination-list" role="group" aria-label="Teleportation destinations"></div>
+
+        <!-- Simulated Route Preview -->
+        <div class="route-preview" aria-live="polite">
+          <div class="route-preview-top">
+            <span class="route-tag" id="preview-mode">Metro + Traffic</span>
+            <span class="route-distance" id="preview-distance">~18 km</span>
+          </div>
+          <div class="route-line">
+            <span class="route-node" id="preview-from">Hostel</span>
+            <span class="route-arrow" aria-hidden="true">
+              <span class="route-arrow-dot"></span>
+            </span>
+            <span class="route-node route-node-target" id="preview-to">RVCE</span>
+          </div>
+          <div class="route-savings-row">
+            <span class="route-savings-label">Est. travel time saved</span>
+            <strong class="route-savings-value" id="preview-time-saved">45 min</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER STAGE: Animated Pink Anywhere Door -->
+      <section class="portal-stage" aria-label="Teleportation Door">
+        <div class="portal-status-pill" id="portal-status-pill" role="status" aria-live="polite">
+          <span class="portal-status-dot" aria-hidden="true"></span>
+          <span id="portal-status-text">PORTAL STANDBY &bull; LOCKED ON RVCE</span>
+        </div>
+
+        <div class="door-scene" id="door-scene">
+          <!-- Rotating holographic backdrop aura behind the door -->
+          <div class="portal-aura" aria-hidden="true"></div>
+          <div class="portal-orbit orbit-outer" aria-hidden="true"></div>
+          <div class="portal-orbit orbit-inner" aria-hidden="true"></div>
+
+          <!-- 3D Door Assembly -->
+          <div class="door-frame-outer" id="door-frame-outer">
+            <!-- Corner neon energy pins -->
+            <span class="frame-pin pin-tl" aria-hidden="true"></span>
+            <span class="frame-pin pin-tr" aria-hidden="true"></span>
+            <span class="frame-pin pin-bl" aria-hidden="true"></span>
+            <span class="frame-pin pin-br" aria-hidden="true"></span>
+
+            <!-- Top holographic destination display plate -->
+            <div class="door-plate" aria-hidden="true">
+              <span class="plate-dot"></span>
+              <span id="door-plate-text">DEST: RVCE</span>
+              <span class="plate-dot"></span>
+            </div>
+
+            <!-- Inner Portal Cavity (revealed as door swings open) -->
+            <div class="door-cavity">
+              <!-- Idle ambient nebula -->
+              <div class="portal-idle-bg" id="portal-idle-bg" aria-hidden="true">
+                <div class="idle-ring"></div>
+                <div class="idle-ring idle-ring-2"></div>
+              </div>
+
+              <!-- Loading vortex tunnel -->
+              <div class="portal-vortex" id="portal-vortex" aria-hidden="true">
+                <div class="vortex-swirl"></div>
+                <div class="vortex-swirl vortex-swirl-reverse"></div>
+                <div class="vortex-streaks"></div>
+                <div class="vortex-core"></div>
+              </div>
+
+              <!-- Destination SVG artwork revealed upon arrival -->
+              <div class="portal-destination-art" id="portal-destination-art" aria-hidden="true"></div>
+
+              <!-- Loading Progress HUD inside open portal -->
+              <div class="portal-loader" id="portal-loader" aria-hidden="true">
+                <svg class="loader-ring" viewBox="0 0 120 120">
+                  <circle class="loader-ring-track" cx="60" cy="60" r="50" />
+                  <circle class="loader-ring-progress" id="loader-ring-progress" cx="60" cy="60" r="50" />
+                </svg>
+                <div class="loader-text-block">
+                  <span class="loader-percent" id="loader-percent">0%</span>
+                  <span class="loader-phase" id="loader-phase">Initializing…</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Metallic left hinges -->
+            <span class="door-hinge hinge-top" aria-hidden="true"></span>
+            <span class="door-hinge hinge-bottom" aria-hidden="true"></span>
+
+            <!-- Swinging Pink Door Leaf -->
+            <div class="door-leaf" id="door-leaf" role="img" aria-label="Magical pink Anywhere Door">
+              <div class="door-gloss" aria-hidden="true"></div>
+              <div class="door-recess-top" aria-hidden="true">
+                <div class="door-emblem">
+                  <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="32" cy="32" r="24" stroke="rgba(255,255,255,0.42)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                    <circle cx="32" cy="32" r="14" stroke="rgba(103,232,249,0.75)" stroke-width="1.5"/>
+                    <path d="M32 14L35.8 28.2L50 32L35.8 35.8L32 50L28.2 35.8L14 32L28.2 28.2L32 14Z" fill="rgba(255,255,255,0.85)"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="door-recess-bottom" aria-hidden="true">
+                <span class="door-serial">AD-2209</span>
+              </div>
+              <!-- Glowing Futuristic Doorknob -->
+              <div class="door-knob-plate" aria-hidden="true">
+                <div class="door-knob" id="door-knob">
+                  <span class="knob-highlight"></span>
+                </div>
+              </div>
+              <div class="door-edge-thickness" aria-hidden="true"></div>
+            </div>
+
+            <!-- Light spill projected outward onto platform -->
+            <div class="portal-light-spill" aria-hidden="true"></div>
+          </div>
+
+          <!-- Futuristic glowing base pedestal -->
+          <div class="door-pedestal" aria-hidden="true">
+            <div class="pedestal-glow"></div>
+            <div class="pedestal-step step-top"></div>
+            <div class="pedestal-step step-bottom"></div>
+          </div>
+        </div>
+
+        <!-- Primary Action Controls -->
+        <div class="portal-controls">
+          <button type="button" id="teleport-btn" class="teleport-btn">
+            <span class="teleport-btn-glow" aria-hidden="true"></span>
+            <span class="teleport-btn-content">
+              <svg class="teleport-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+              </svg>
+              <span id="teleport-btn-label">Teleport Now</span>
+            </span>
+          </button>
+
+          <button type="button" id="close-door-btn" class="secondary-btn hidden" title="Close portal door (Esc)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="2" width="16" height="20" rx="2"/>
+              <circle cx="15" cy="12" r="1.2"/>
+            </svg>
+            Close Door
+          </button>
+        </div>
+
+        <!-- Arrival Success Banner (dynamic content & count-up animation) -->
+        <div id="arrival-card" class="arrival-card glass-panel hidden" role="status" aria-live="polite">
+          <div class="arrival-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+          </div>
+          <div class="arrival-body">
+            <div class="arrival-top-row">
+              <h3 id="arrival-title" class="arrival-title">Successfully arrived at RVCE!</h3>
+              <span id="arrival-saved-pill" class="saved-pill">Saved 45 min</span>
+            </div>
+            <p id="arrival-message" class="arrival-message">
+              Zero Mysuru Road traffic &mdash; right on time for your morning lecture!
+            </p>
+            <div class="arrival-meta">
+              <span id="arrival-route">Hostel &rarr; RVCE</span>
+              <span class="meta-sep">&bull;</span>
+              <span id="arrival-distance">~18 km warped</span>
+              <span class="meta-sep">&bull;</span>
+              <span id="arrival-bonus">Skipped ~1 bus ride</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="stage-hint">
+          Press <kbd>Enter</kbd> to teleport &bull; Simulated travel times for student demo
+        </p>
+      </section>
+
+      <!-- RIGHT PANEL: Stats & localStorage History -->
+      <aside class="panel glass-panel history-panel" aria-labelledby="history-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="history-heading" class="panel-title">Travel Log</h2>
+            <p class="panel-subtitle">Saved locally in your browser</p>
+          </div>
+          <span class="step-badge">02</span>
+        </div>
+
+        <!-- Cumulative Stats Tiles -->
+        <div class="stats-grid" aria-label="Cumulative teleportation stats">
+          <div class="stat-tile stat-tile-pink">
+            <span class="stat-label">Time Saved</span>
+            <strong id="stat-total-time" class="stat-value">0 min</strong>
+          </div>
+          <div class="stat-tile stat-tile-cyan">
+            <span class="stat-label">Jumps</span>
+            <strong id="stat-total-jumps" class="stat-value">0</strong>
+          </div>
+          <div class="stat-tile stat-tile-purple">
+            <span class="stat-label">Distance</span>
+            <strong id="stat-total-distance" class="stat-value">0 km</strong>
+          </div>
+        </div>
+
+        <div class="insight-strip" id="insight-strip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          <span id="insight-text">Start jumping to calculate your saved commute!</span>
+        </div>
+
+        <!-- History List Header + Clear Button -->
+        <div class="history-toolbar">
+          <div class="history-count-wrap">
+            <span class="history-subhead">Recent Portals</span>
+            <span id="history-count-badge" class="count-badge">0</span>
+          </div>
+          <button
+            type="button"
+            id="clear-history-btn"
+            class="clear-btn"
+            disabled
+            aria-label="Clear travel history"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+            Clear History
+          </button>
+        </div>
+
+        <div id="history-list" class="history-list" role="list" aria-label="Teleportation history"></div>
+
+        <div id="history-empty" class="history-empty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.55"/>
+              <path d="M24 12L26.8 21.2L36 24L26.8 26.8L24 36L21.2 26.8L12 24L21.2 21.2L24 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="empty-title">No portals logged yet</p>
+          <p class="empty-desc">Choose a destination and hit <strong>Teleport Now</strong> to build your history.</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Non-blocking Toast Notification (e.g., Undo after clearing history) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-message">History cleared.</span>
+    <button type="button" id="toast-undo-btn" class="toast-undo hidden">Undo</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
